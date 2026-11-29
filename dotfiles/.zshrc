@@ -81,7 +81,7 @@ nvim() {
   docker container exec -it \
     -w "$host_pwd" \
     nvim-dev \
-    bash --login -c 'nvim "$@"' nvim "$@"
+    nvim "$@"
 }
 
 wtst() {
