@@ -290,6 +290,12 @@ vim.api.nvim_create_autocmd("VimLeavePre", {
 		if vim.fn.argc() > 0 then
 			return
 		end
+		local has_file = vim.iter(vim.fn.getbufinfo({ buflisted = 1 })):any(function(buf)
+			return buf.name ~= "" and vim.bo[buf.bufnr].buftype == ""
+		end)
+		if not has_file then
+			return
+		end
 		vim.cmd("mksession! " .. vim.fn.fnameescape(session_file()))
 	end,
 })
