@@ -111,7 +111,7 @@ theme: clean
 
 ---
 
-## 拡大した画像と、無い画像は何も報告されない
+## 拡大した画像と無い画像は報告されない
 
 ![center w:1200](assets/small-text.svg)
 
