@@ -56,7 +56,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 FROM base AS node-builder
 
 ARG NODE_VERSION=26.13.1
-ARG NPM_VERSION=12.2.2
+ARG NPM_VERSION=12.2.3
 ENV NODE_HOME="/opt/node"
 ENV PATH="${NODE_HOME}/bin:${PATH}"
 
