@@ -87,7 +87,7 @@ Neovim (Docker container) from selected code to host-side AI CLI (Claude Code, C
 Agent definitions, skills, and settings for Claude Code and Codex CLI are managed under `ai-agents/`. Deployment is done via mise tasks (run at the repo root):
 
 ```sh
-mise run claude-link      # Symlink agents.xml -> ~/.claude/CLAUDE.md
+mise run claude-link      # Symlink global-instructions.md -> ~/.claude/CLAUDE.md
 mise run skills-copy      # Copy skills to ~/.claude/, ~/.codex/
 mise run agents-copy      # Copy agent definitions
 mise run settings-copy    # Copy settings and hooks

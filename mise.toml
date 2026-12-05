@@ -280,13 +280,13 @@ done
 exit "$status"
 '''
 
-# ---- AI agents deploy: agents.xml symlinks ----
+# ---- AI agents deploy: global-instructions.md symlinks ----
 
 [tasks.codex-link]
-description = "Symlink agents.xml -> ~/.codex/AGENTS.md"
+description = "Symlink global-instructions.md -> ~/.codex/AGENTS.md"
 run = '''
-ln -sf "{{config_root}}/ai-agents/agents.xml" "$HOME/.codex/AGENTS.md"
-echo "Linked $HOME/.codex/AGENTS.md -> {{config_root}}/ai-agents/agents.xml"
+ln -sf "{{config_root}}/ai-agents/global-instructions.md" "$HOME/.codex/AGENTS.md"
+echo "Linked $HOME/.codex/AGENTS.md -> {{config_root}}/ai-agents/global-instructions.md"
 '''
 
 [tasks.codex-unlink]
@@ -301,10 +301,10 @@ fi
 '''
 
 [tasks.claude-link]
-description = "Symlink agents.xml -> ~/.claude/CLAUDE.md"
+description = "Symlink global-instructions.md -> ~/.claude/CLAUDE.md"
 run = '''
-ln -sf "{{config_root}}/ai-agents/agents.xml" "$HOME/.claude/CLAUDE.md"
-echo "Linked $HOME/.claude/CLAUDE.md -> {{config_root}}/ai-agents/agents.xml"
+ln -sf "{{config_root}}/ai-agents/global-instructions.md" "$HOME/.claude/CLAUDE.md"
+echo "Linked $HOME/.claude/CLAUDE.md -> {{config_root}}/ai-agents/global-instructions.md"
 '''
 
 [tasks.claude-unlink]
