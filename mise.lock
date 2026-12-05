@@ -70,9 +70,9 @@ backend = "go:github.com/nametake/golangci-lint-langserver"
 specifiers = ["0.0.12"]
 
 [[tools."go:golang.org/x/tools/cmd/goimports"]]
-version = "0.52.0"
+version = "0.53.0"
 backend = "go:golang.org/x/tools/cmd/goimports"
-specifiers = ["0.52.0"]
+specifiers = ["0.53.0"]
 
 [[tools."go:golang.org/x/tools/gopls"]]
 version = "0.24.0"
@@ -80,9 +80,9 @@ backend = "go:golang.org/x/tools/gopls"
 specifiers = ["0.24.0"]
 
 [[tools."go:golang.org/x/vuln/cmd/govulncheck"]]
-version = "1.9.0"
+version = "1.10.0"
 backend = "go:golang.org/x/vuln/cmd/govulncheck"
-specifiers = ["1.9.0"]
+specifiers = ["1.10.0"]
 
 [[tools.golangci-lint]]
 version = "2.15.0"
