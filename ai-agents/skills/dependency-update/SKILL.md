@@ -8,7 +8,7 @@ description: >-
 disable-model-invocation: true
 argument-hint: "[対象: all / go / npm / terraform / gha / pre-commit] [--major]"
 metadata:
-  version: 1
+  version: 2
 ---
 
 # /dependency-update スキル
@@ -72,4 +72,3 @@ metadata:
 - **検証先行**: major は必ず CHANGELOG / breaking change 確認を必須ステップにし、確認できなければ適用しない。
 - **段階適用**: lint / test が薄いプロジェクトでは回帰を捕捉しきれない。1 グループずつ適用し、各段でコミットして切り戻し可能にする。
 - **暴発防止**: `disable-model-invocation: true` により明示呼び出し前提。自動発火はしない。
-- **配布経路**: 本スキルは skill 追加のみのため `ai-agents/Makefile` / `scripts/copy-entries.sh` の変更は不要（既存の `skills/` 配布経路にそのまま乗る）。hook ではないので 3 エディタ分の配線も不要。
