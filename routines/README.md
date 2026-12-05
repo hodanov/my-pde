@@ -35,15 +35,15 @@ claude.ai のスケジュール Routine（クラウドエージェント / CCR�
 
 Routine は Anthropic クラウド上の使い捨てセッションで、リポジトリを fresh clone して動く。したがって **リポジトリにコミットされたものは効き、`~/.claude` 配下は一切効かない**（[Configure cloud environments](https://code.claude.com/docs/en/cloud-environments) の "What carries over from your setup"）。
 
-| 対象                                                                    | クラウドで有効                                                                   |
-| ----------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| repo の `CLAUDE.md` / `AGENTS.md`                                       | 有効                                                                             |
-| repo の `.claude/rules/`（`paths:` にマッチしたときロード）             | 有効                                                                             |
-| repo の `.claude/skills/` / `.claude/agents/` / `.claude/commands/`     | 有効                                                                             |
-| repo の `.claude/settings.json` の hooks                                | 有効（`guard-version-pins.sh` と `test-changed.sh` は Routine 実行中も発火する） |
-| repo の `.mcp.json`                                                     | 有効                                                                             |
-| repo の `.claude/settings.json` で宣言した plugins                      | 無効。クラウドではインストールされない                                           |
-| `~/.claude/` 配下（`agents.xml`、汎用 rules、skills、subagents、hooks） | 無効。`ai-agents/` から配っているものはクラウドに届かない                        |
+| 対象                                                                                | クラウドで有効                                                                   |
+| ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| repo の `CLAUDE.md` / `AGENTS.md`                                                   | 有効                                                                             |
+| repo の `.claude/rules/`（`paths:` にマッチしたときロード）                         | 有効                                                                             |
+| repo の `.claude/skills/` / `.claude/agents/` / `.claude/commands/`                 | 有効                                                                             |
+| repo の `.claude/settings.json` の hooks                                            | 有効（`guard-version-pins.sh` と `test-changed.sh` は Routine 実行中も発火する） |
+| repo の `.mcp.json`                                                                 | 有効                                                                             |
+| repo の `.claude/settings.json` で宣言した plugins                                  | 無効。クラウドではインストールされない                                           |
+| `~/.claude/` 配下（`global-instructions.md`、汎用 rules、skills、subagents、hooks） | 無効。`ai-agents/` から配っているものはクラウドに届かない                        |
 
 GitHub の操作は `gh` ではなく GitHub MCP（`mcp__github__*`）で行われる。2026-11 の scan 4 本の実行ログで確かめた。クラウドの GitHub proxy は GraphQL を 403 で拒否するので、`gh issue` / `gh pr` は使えない。プロンプトに `gh` のコマンドを書いても、モデルが MCP の呼び出しに置き換えて実行する。そのため、プロンプトにはコマンドではなく取得したい条件を書く。
 

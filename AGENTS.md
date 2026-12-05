@@ -53,7 +53,7 @@ Tasks and host tool versions are managed by [mise](https://mise.jdx.dev) via `mi
 
 ### AI Agents / Skills deployment
 
-- `mise run claude-link` — symlink `agents.xml` to `~/.claude/CLAUDE.md`.
+- `mise run claude-link` — symlink `ai-agents/global-instructions.md` to `~/.claude/CLAUDE.md`.
 - `mise run skills-copy` — copy skills to all CLIs.
 - `mise run agents-copy` — copy agent definitions to Claude.
 - `mise run settings-copy` — copy settings and hooks to Claude and Codex.
