@@ -77,6 +77,35 @@ local function expect_linter_commands_executable()
 	end
 end
 
+local function expect_zizmor_parser_accepts_file_findings()
+	local linter = require("lint").linters.zizmor
+	local dir = vim.fn.tempname()
+	local workflow = vim.fs.joinpath(dir, ".github", "workflows", "t.yml")
+	vim.fn.mkdir(vim.fs.dirname(workflow), "p")
+	vim.fn.writefile({
+		"on: pull_request",
+		"jobs:",
+		"  a:",
+		"    runs-on: ubuntu-latest",
+		"    steps:",
+		"      - uses: actions/checkout@v4",
+		'      - run: echo "${{ github.event.pull_request.title }}"',
+	}, workflow)
+	local command = vim.list_extend({ linter.cmd, "--offline" }, linter.args)
+	table.insert(command, workflow)
+	local result = vim.system(command, { text = true }):wait()
+	vim.fn.delete(dir, "rf")
+
+	local ok, diagnostics = pcall(linter.parser, result.stdout, 0)
+	expect(ok, "zizmor parser failed on file input: " .. tostring(diagnostics))
+	if not ok then
+		return
+	end
+	expect(#diagnostics > 0, "zizmor parser returned no diagnostics for a workflow with known findings")
+	local uri = diagnostics[1].user_data.lsp.relatedInformation[1].location.uri
+	expect(vim.startswith(uri, "file://"), "zizmor related location uri is not a file uri: " .. uri)
+end
+
 local function expect_blink_rust_fuzzy()
 	local fuzzy = require("blink.cmp.fuzzy")
 	local ready = vim.wait(30 * 1000, function()
@@ -116,6 +145,7 @@ for _, check in ipairs({
 	expect_all_plugins_load_cleanly,
 	expect_formatters_available,
 	expect_linter_commands_executable,
+	expect_zizmor_parser_accepts_file_findings,
 	expect_blink_rust_fuzzy,
 	expect_treesitter_highlights,
 }) do
