@@ -2,7 +2,7 @@
 name: deploy-ai-config
 description: ai-agents/ と dotfiles/ の編集内容を各 AI CLI（~/.claude, ~/.codex）と ~/.config へ反映するデプロイ手順。「設定を反映」「デプロイ」「~/.claude に配って」「スキル/エージェント/設定を更新したから配布」等を求められたときに使用する。
 metadata:
-  version: 5
+  version: 6
 ---
 
 # Deploy AI config
@@ -15,7 +15,7 @@ metadata:
 
 | 編集した場所                                         | 反映タスク                                      | 配布先                                    |
 | ---------------------------------------------------- | ----------------------------------------------- | ----------------------------------------- |
-| `ai-agents/agents.xml`                               | `mise run claude-link`（Codex は `codex-link`） | `~/.claude/CLAUDE.md`（symlink）          |
+| `ai-agents/global-instructions.md`                   | `mise run claude-link`（Codex は `codex-link`） | `~/.claude/CLAUDE.md`（symlink）          |
 | `ai-agents/skills/**`                                | `mise run skills-copy`                          | 各 CLI の `skills/`（全 CLI 一括）        |
 | `ai-agents/personal/skills/**`                       | `mise run skills-copy`                          | 各 CLI の `skills/`（汎用と同じ配布先）   |
 | `ai-agents/agents/**`                                | `mise run agents-copy`                          | 各 CLI の `agents/`（Claude）             |
