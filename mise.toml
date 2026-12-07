@@ -18,7 +18,7 @@ hadolint = "2.15.1"
 "go:github.com/nametake/golangci-lint-langserver" = "0.0.12"
 terraform-ls = "0.39.1"
 tflint = "0.66.0"
-zizmor = "1.32.0"
+zizmor = "1.33.1"
 "go:golang.org/x/vuln/cmd/govulncheck" = "1.10.0"
 gitleaks = "8.30.1"
 
