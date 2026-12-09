@@ -200,7 +200,7 @@ RUN set -eux; \
 
 COPY ./environment/tools/python/pyproject.toml ./environment/tools/python/uv.lock /opt/python/
 WORKDIR /opt/python
-ARG ZIZMOR_VERSION=1.32.0
+ARG ZIZMOR_VERSION=1.33.1
 RUN export PATH="$HOME/.local/bin:$PATH" \
   && uv sync --project . --locked \
   && uv pip install --python .venv/bin/python "zizmor==${ZIZMOR_VERSION}"
