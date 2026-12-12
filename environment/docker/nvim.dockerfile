@@ -125,7 +125,12 @@ RUN --mount=type=cache,target=/root/.cache/go-build,sharing=locked \
         *@*) ;; \
         *) echo "Unpinned go tool: $pkg" >&2; exit 1 ;; \
       esac; \
-      CGO_ENABLED=0 go install "$pkg" || exit 1; \
+      for _ in 1 2 3 4 5; do \
+        CGO_ENABLED=0 go install "$pkg" && continue 2; \
+        sleep 2; \
+      done; \
+      echo "go install failed after 5 attempts: $pkg" >&2; \
+      exit 1; \
     done < /tmp/go-tools.txt
 
 ####################
