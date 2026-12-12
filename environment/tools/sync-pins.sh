@@ -63,8 +63,6 @@ echo "Generated $GLOBAL_GO_TOOLS"
 node_version=$(pin 'node')
 neovim_version=$(pin 'NEOVIM_VERSION')
 npm_version=$(pin 'NPM_VERSION')
-rust_toolchain=$(pin 'RUST_TOOLCHAIN')
-rustup_version=$(pin 'RUSTUP_VERSION')
 tree_sitter_cli_version=$(pin 'TREE_SITTER_CLI_VERSION')
 uv_version=$(pin 'UV_VERSION')
 stylua_version=$(pin 'stylua')
@@ -77,14 +75,16 @@ lua_ls_sha256_amd64=$(pin 'LUA_LS_SHA256_AMD64')
 lua_ls_sha256_arm64=$(pin 'LUA_LS_SHA256_ARM64')
 marksman_sha256_amd64=$(pin 'MARKSMAN_SHA256_AMD64')
 marksman_sha256_arm64=$(pin 'MARKSMAN_SHA256_ARM64')
+stylua_sha256_amd64=$(pin 'STYLUA_SHA256_AMD64')
+stylua_sha256_arm64=$(pin 'STYLUA_SHA256_ARM64')
+tree_sitter_cli_sha256_amd64=$(pin 'TREE_SITTER_CLI_SHA256_AMD64')
+tree_sitter_cli_sha256_arm64=$(pin 'TREE_SITTER_CLI_SHA256_ARM64')
 
 sed -i.bak -E \
 	-e "s|^ARG GO_VERSION(=.*)?$|ARG GO_VERSION=${go_version}|" \
 	-e "s|^ARG NODE_VERSION(=.*)?$|ARG NODE_VERSION=${node_version}|" \
 	-e "s|^ARG NEOVIM_VERSION(=.*)?$|ARG NEOVIM_VERSION=${neovim_version}|" \
 	-e "s|^ARG NPM_VERSION(=.*)?$|ARG NPM_VERSION=${npm_version}|" \
-	-e "s|^ARG RUST_TOOLCHAIN(=.*)?$|ARG RUST_TOOLCHAIN=${rust_toolchain}|" \
-	-e "s|^ARG RUSTUP_VERSION(=.*)?$|ARG RUSTUP_VERSION=${rustup_version}|" \
 	-e "s|^ARG TREE_SITTER_CLI_VERSION(=.*)?$|ARG TREE_SITTER_CLI_VERSION=${tree_sitter_cli_version}|" \
 	-e "s|^ARG UV_VERSION(=.*)?$|ARG UV_VERSION=${uv_version}|" \
 	-e "s|^ARG STYLUA_VERSION(=.*)?$|ARG STYLUA_VERSION=${stylua_version}|" \
@@ -97,6 +97,10 @@ sed -i.bak -E \
 	-e "s|^ARG LUA_LS_SHA256_ARM64(=.*)?$|ARG LUA_LS_SHA256_ARM64=${lua_ls_sha256_arm64}|" \
 	-e "s|^ARG MARKSMAN_SHA256_AMD64(=.*)?$|ARG MARKSMAN_SHA256_AMD64=${marksman_sha256_amd64}|" \
 	-e "s|^ARG MARKSMAN_SHA256_ARM64(=.*)?$|ARG MARKSMAN_SHA256_ARM64=${marksman_sha256_arm64}|" \
+	-e "s|^ARG STYLUA_SHA256_AMD64(=.*)?$|ARG STYLUA_SHA256_AMD64=${stylua_sha256_amd64}|" \
+	-e "s|^ARG STYLUA_SHA256_ARM64(=.*)?$|ARG STYLUA_SHA256_ARM64=${stylua_sha256_arm64}|" \
+	-e "s|^ARG TREE_SITTER_CLI_SHA256_AMD64(=.*)?$|ARG TREE_SITTER_CLI_SHA256_AMD64=${tree_sitter_cli_sha256_amd64}|" \
+	-e "s|^ARG TREE_SITTER_CLI_SHA256_ARM64(=.*)?$|ARG TREE_SITTER_CLI_SHA256_ARM64=${tree_sitter_cli_sha256_arm64}|" \
 	"$DOCKERFILE"
 rm -f "${DOCKERFILE}.bak"
 echo "Synced ARG defaults in $DOCKERFILE"

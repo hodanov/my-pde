@@ -62,9 +62,6 @@ jobs:
 
           TERRAFORM_VERSION=$("${CURL[@]}" 'https://api.releases.hashicorp.com/v1/releases/terraform?limit=20' | jq -r --arg cutoff "$CUTOFF" '[.[] | select(.is_prerelease == false and .timestamp_created <= $cutoff)] | first | .version')
 
-          RUSTUP_VERSION=$("${CURL[@]}" https://static.rust-lang.org/rustup/release-stable.toml | sed -n "s/^version = '\(.*\)'$/\1/p")
-
-          TREE_SITTER_CLI_VERSION=$("${CURL[@]}" -A "hodanov/my-pde tools-bump" 'https://crates.io/api/v1/crates/tree-sitter-cli/versions?per_page=50' | jq -r --arg cutoff "$CUTOFF" --arg semver "$SEMVER" '[.versions[] | select(.yanked == false and (.num | test($semver)) and .created_at <= $cutoff) | .num] | max_by(split(".") | map(tonumber))')
           asset_sha256() {
             jq -r --arg name "$2" '.assets[] | select(.name == $name) | .digest // "" | ltrimstr("sha256:")' <<<"$1"
           }
@@ -79,6 +76,19 @@ jobs:
           MARKSMAN_SHA256_AMD64=$(asset_sha256 "$MARKSMAN_RELEASE" marksman-linux-x64)
           MARKSMAN_SHA256_ARM64=$(asset_sha256 "$MARKSMAN_RELEASE" marksman-linux-arm64)
 
+          TREE_SITTER_CLI_RELEASE=$(release_before_cutoff tree-sitter/tree-sitter "$SEMVER")
+          TREE_SITTER_CLI_VERSION=$(jq -r '.tag_name | ltrimstr("v")' <<<"$TREE_SITTER_CLI_RELEASE")
+          TREE_SITTER_CLI_SHA256_AMD64=$(asset_sha256 "$TREE_SITTER_CLI_RELEASE" tree-sitter-linux-x64.gz)
+          TREE_SITTER_CLI_SHA256_ARM64=$(asset_sha256 "$TREE_SITTER_CLI_RELEASE" tree-sitter-linux-arm64.gz)
+
+          # stylua is a host tool in [tools], but the Docker image fetches its
+          # release binary, so it is resolved here with its asset digests rather
+          # than by `mise upgrade --bump`.
+          STYLUA_RELEASE=$(release_before_cutoff JohnnyMorganz/StyLua "$SEMVER")
+          STYLUA_VERSION=$(jq -r '.tag_name | ltrimstr("v")' <<<"$STYLUA_RELEASE")
+          STYLUA_SHA256_AMD64=$(asset_sha256 "$STYLUA_RELEASE" stylua-linux-x86_64.zip)
+          STYLUA_SHA256_ARM64=$(asset_sha256 "$STYLUA_RELEASE" stylua-linux-aarch64.zip)
+
           UV_VERSION=$(release_before_cutoff astral-sh/uv "$SEMVER" | jq -r '.tag_name')
 
           # Validate resolved values before writing outputs: fail fast instead of
@@ -86,7 +96,7 @@ jobs:
           # endpoint errors or returns an empty/null/non-version value.
           for pair in "node=$NODE_VERSION" "go=$GO_VERSION" "neovim=$NEOVIM_VERSION" \
                       "npm=$NPM_VERSION" "terraform=$TERRAFORM_VERSION" \
-                      "lua-language-server=$LUA_LS_VERSION" "rustup=$RUSTUP_VERSION" \
+                      "lua-language-server=$LUA_LS_VERSION" "stylua=$STYLUA_VERSION" \
                       "tree-sitter-cli=$TREE_SITTER_CLI_VERSION" "uv=$UV_VERSION"; do
             name=${pair%%=*}
             val=${pair#*=}
@@ -102,7 +112,11 @@ jobs:
           for pair in "lua-language-server linux-x64=$LUA_LS_SHA256_AMD64" \
                       "lua-language-server linux-arm64=$LUA_LS_SHA256_ARM64" \
                       "marksman linux-x64=$MARKSMAN_SHA256_AMD64" \
-                      "marksman linux-arm64=$MARKSMAN_SHA256_ARM64"; do
+                      "marksman linux-arm64=$MARKSMAN_SHA256_ARM64" \
+                      "stylua linux-x86_64=$STYLUA_SHA256_AMD64" \
+                      "stylua linux-aarch64=$STYLUA_SHA256_ARM64" \
+                      "tree-sitter-cli linux-x64=$TREE_SITTER_CLI_SHA256_AMD64" \
+                      "tree-sitter-cli linux-arm64=$TREE_SITTER_CLI_SHA256_ARM64"; do
             name=${pair%%=*}
             val=${pair#*=}
             if [[ ! "$val" =~ ^[0-9a-f]{64}$ ]]; then
@@ -114,21 +128,25 @@ jobs:
           newer_of_pin() {
             printf '%s\n%s\n' "$(mise config get "$1")" "$2" | sort -V | tail -n 1
           }
+          # $2 is the mise config key of the version pin (default: env.<prefix>_VERSION).
           keep_pinned_release() {
-            local version_var="${1}_VERSION"
-            if [[ "$(newer_of_pin "env.$version_var" "${!version_var}")" != "${!version_var}" ]]; then
-              for var in "${1}_VERSION" "${1}_SHA256_AMD64" "${1}_SHA256_ARM64"; do
+            local version_var="${1}_VERSION" version_key="${2:-env.${1}_VERSION}"
+            if [[ "$(newer_of_pin "$version_key" "${!version_var}")" != "${!version_var}" ]]; then
+              printf -v "$version_var" '%s' "$(mise config get "$version_key")"
+              for var in "${1}_SHA256_AMD64" "${1}_SHA256_ARM64"; do
                 printf -v "$var" '%s' "$(mise config get "env.$var")"
               done
             fi
           }
           NODE_VERSION=$(newer_of_pin tools.node "$NODE_VERSION")
           GO_VERSION=$(newer_of_pin tools.go "$GO_VERSION")
-          for var in NEOVIM_VERSION NPM_VERSION TERRAFORM_VERSION RUSTUP_VERSION TREE_SITTER_CLI_VERSION UV_VERSION; do
+          for var in NEOVIM_VERSION NPM_VERSION TERRAFORM_VERSION UV_VERSION; do
             printf -v "$var" '%s' "$(newer_of_pin "env.$var" "${!var}")"
           done
           keep_pinned_release LUA_LS
           keep_pinned_release MARKSMAN
+          keep_pinned_release TREE_SITTER_CLI
+          keep_pinned_release STYLUA tools.stylua
 
           {
             echo "node=$NODE_VERSION"
@@ -142,8 +160,12 @@ jobs:
             echo "marksman=$MARKSMAN_VERSION"
             echo "marksman_sha256_amd64=$MARKSMAN_SHA256_AMD64"
             echo "marksman_sha256_arm64=$MARKSMAN_SHA256_ARM64"
-            echo "rustup=$RUSTUP_VERSION"
+            echo "stylua=$STYLUA_VERSION"
+            echo "stylua_sha256_amd64=$STYLUA_SHA256_AMD64"
+            echo "stylua_sha256_arm64=$STYLUA_SHA256_ARM64"
             echo "tree_sitter_cli=$TREE_SITTER_CLI_VERSION"
+            echo "tree_sitter_cli_sha256_amd64=$TREE_SITTER_CLI_SHA256_AMD64"
+            echo "tree_sitter_cli_sha256_arm64=$TREE_SITTER_CLI_SHA256_ARM64"
             echo "uv=$UV_VERSION"
           } >> "$GITHUB_OUTPUT"
 
@@ -160,15 +182,19 @@ jobs:
           MARKSMAN_SHA256_ARM64: ${{ steps.resolve.outputs.marksman_sha256_arm64 }}
           NEOVIM_VERSION: ${{ steps.resolve.outputs.neovim }}
           NPM_VERSION: ${{ steps.resolve.outputs.npm }}
-          RUSTUP_VERSION: ${{ steps.resolve.outputs.rustup }}
+          STYLUA_VERSION: ${{ steps.resolve.outputs.stylua }}
+          STYLUA_SHA256_AMD64: ${{ steps.resolve.outputs.stylua_sha256_amd64 }}
+          STYLUA_SHA256_ARM64: ${{ steps.resolve.outputs.stylua_sha256_arm64 }}
           TERRAFORM_VERSION: ${{ steps.resolve.outputs.terraform }}
           TREE_SITTER_CLI_VERSION: ${{ steps.resolve.outputs.tree_sitter_cli }}
+          TREE_SITTER_CLI_SHA256_AMD64: ${{ steps.resolve.outputs.tree_sitter_cli_sha256_amd64 }}
+          TREE_SITTER_CLI_SHA256_ARM64: ${{ steps.resolve.outputs.tree_sitter_cli_sha256_arm64 }}
           UV_VERSION: ${{ steps.resolve.outputs.uv }}
         shell: bash
         run: |
           set -euo pipefail
           # Policy-pinned toolchains ([tools]) and Docker-only versions ([env])
-          mise use --pin "go@$GO_VERSION" "node@$NODE_VERSION"
+          mise use --pin "go@$GO_VERSION" "node@$NODE_VERSION" "stylua@$STYLUA_VERSION"
           mise set \
             "LUA_LS_VERSION=$LUA_LS_VERSION" \
             "LUA_LS_SHA256_AMD64=$LUA_LS_SHA256_AMD64" \
@@ -178,14 +204,17 @@ jobs:
             "MARKSMAN_SHA256_ARM64=$MARKSMAN_SHA256_ARM64" \
             "NEOVIM_VERSION=$NEOVIM_VERSION" \
             "NPM_VERSION=$NPM_VERSION" \
-            "RUSTUP_VERSION=$RUSTUP_VERSION" \
+            "STYLUA_SHA256_AMD64=$STYLUA_SHA256_AMD64" \
+            "STYLUA_SHA256_ARM64=$STYLUA_SHA256_ARM64" \
             "TERRAFORM_VERSION=$TERRAFORM_VERSION" \
             "TREE_SITTER_CLI_VERSION=$TREE_SITTER_CLI_VERSION" \
+            "TREE_SITTER_CLI_SHA256_AMD64=$TREE_SITTER_CLI_SHA256_AMD64" \
+            "TREE_SITTER_CLI_SHA256_ARM64=$TREE_SITTER_CLI_SHA256_ARM64" \
             "UV_VERSION=$UV_VERSION"
-          # Everything else in [tools] goes to the latest release older than minimum_release_age (go/node excluded above)
+          # Everything else in [tools] goes to the latest release older than minimum_release_age (go/node/stylua excluded above)
           mise upgrade --bump \
             actionlint zizmor \
-            shfmt shellcheck stylua hadolint golangci-lint \
+            shfmt shellcheck hadolint golangci-lint \
             'go:golang.org/x/tools/cmd/goimports' \
             'go:golang.org/x/tools/gopls' \
             'go:github.com/go-delve/delve/cmd/dlv' \
@@ -218,10 +247,10 @@ jobs:
             - Go: ${{ steps.resolve.outputs.go }}
             - Neovim: ${{ steps.resolve.outputs.neovim }}
             - npm: ${{ steps.resolve.outputs.npm }}
+            - stylua: ${{ steps.resolve.outputs.stylua }}
             - Terraform: ${{ steps.resolve.outputs.terraform }}
             - lua-language-server: ${{ steps.resolve.outputs.lua_ls }}
             - marksman: ${{ steps.resolve.outputs.marksman }}
-            - rustup: ${{ steps.resolve.outputs.rustup }}
             - tree-sitter-cli: ${{ steps.resolve.outputs.tree_sitter_cli }}
             - uv: ${{ steps.resolve.outputs.uv }}
             - mise-managed tools: latest eligible (see mise.toml diff)
@@ -232,17 +261,17 @@ jobs:
             and the ARG defaults in `environment/docker/nvim.dockerfile`).
 
             Releases newer than `minimum_release_age` in `mise.toml` are skipped,
-            except Go and rustup, whose sources publish no release date.
+            except Go, whose source publishes no release date.
 
             - Node: `${{ steps.resolve.outputs.node }}` (latest eligible LTS)
             - Go: `${{ steps.resolve.outputs.go }}` (latest stable)
             - Neovim: `${{ steps.resolve.outputs.neovim }}`
             - npm CLI: `${{ steps.resolve.outputs.npm }}`
+            - stylua: `${{ steps.resolve.outputs.stylua }}` (sha256 from release asset digests)
             - Terraform: `${{ steps.resolve.outputs.terraform }}`
             - lua-language-server: `${{ steps.resolve.outputs.lua_ls }}` (sha256 from release asset digests)
             - marksman: `${{ steps.resolve.outputs.marksman }}` (sha256 from release asset digests)
-            - rustup: `${{ steps.resolve.outputs.rustup }}`
-            - tree-sitter-cli: `${{ steps.resolve.outputs.tree_sitter_cli }}`
+            - tree-sitter-cli: `${{ steps.resolve.outputs.tree_sitter_cli }}` (sha256 from release asset digests)
             - uv: `${{ steps.resolve.outputs.uv }}`
             - Other mise-managed tools: bumped to the latest eligible release (see `mise.toml` diff)
 
