@@ -19,7 +19,7 @@ Neovim runs inside a Docker container; AI agent configs and dotfiles live on the
   - Skills that rewrite this repository's own paths live in `.claude/skills/` instead and are not distributed. Placement rules: `.claude/rules/skill-authoring.md`.
   - Deployment to each CLI (Claude, Codex) is done via mise tasks (`mise.toml` at the repo root).
 - `dotfiles/`: Shell and terminal configs (`.zshrc`, `wezterm/`). Both are deployed as symlinks (`mise run zshrc-link` / `dotfiles-link`), so host edits show up as repo diffs.
-- `docs/plan/`: implementation plans. `docs/adr/`: architecture decision records (why, not how). `docs/runbook/`: incident response procedures. `docs/log/`: work logs.
+- `docs/plan/`: implementation plans. `docs/adr/`: architecture decision records (why, not how). `docs/runbook/`: incident response procedures.
 - `assets/`: screenshots and static media.
 - `.github/workflows/`: CI workflows (lint, test, version bumps).
 
@@ -53,7 +53,7 @@ Tasks and host tool versions are managed by [mise](https://mise.jdx.dev) via `mi
 
 ### AI Agents / Skills deployment
 
-- `mise run claude-link` — symlink `agents.xml` to `~/.claude/CLAUDE.md`.
+- `mise run claude-link` — symlink `ai-agents/global-instructions.md` to `~/.claude/CLAUDE.md`.
 - `mise run skills-copy` — copy skills to all CLIs.
 - `mise run agents-copy` — copy agent definitions to Claude.
 - `mise run settings-copy` — copy settings and hooks to Claude and Codex.

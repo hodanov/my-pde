@@ -4,7 +4,7 @@ description: Install a mise release older than the cooldown and the tools locked
 runs:
   using: composite
   steps:
-    - uses: jdx/mise-action@9b200bcecbfd6303e69a4a261b2e09e3757440a7 # v5.2.0
+    - uses: jdx/mise-action@90f833d396d0cc3674b631d2d225e306476c303a # v5.2.10
       with:
         minimum_release_age: 14d
       env:

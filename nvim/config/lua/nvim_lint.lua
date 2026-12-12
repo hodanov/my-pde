@@ -16,6 +16,28 @@ vim.filetype.add({
 lint.linters.zizmor.stdin = false
 lint.linters.zizmor.args = { "--format", "json-v1" }
 
+local upstream_zizmor_parser = lint.linters.zizmor.parser
+
+local function alias_verbatim_path_as_given_path(output)
+	local findings = vim.json.decode(output)
+	for _, finding in ipairs(findings) do
+		for _, location in ipairs(finding.locations) do
+			local key = location.symbolic.key.Local
+			if key then
+				key.given_path = key.given_path or key.verbatim_path
+			end
+		end
+	end
+	return vim.json.encode(findings)
+end
+
+lint.linters.zizmor.parser = function(output, bufnr)
+	if output ~= "" then
+		output = alias_verbatim_path_as_given_path(output)
+	end
+	return upstream_zizmor_parser(output, bufnr)
+end
+
 lint.linters_by_ft = {
 	markdown = { "markdownlint-cli2" },
 	dockerfile = { "hadolint" },

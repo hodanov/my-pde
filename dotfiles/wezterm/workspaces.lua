@@ -19,7 +19,9 @@ local workspace_defs = {
 		name = "stable-diffusion",
 		cwd = HOME .. "/workspace/stable_diffusion_modal",
 		tabs = {
-			{ title = "nvim+ops", split = { direction = "Bottom", size = 0.20 } },
+			{ title = "nvim" },
+			{ title = "ai-cli" },
+			{ title = "ops" },
 		},
 	},
 	{
@@ -34,6 +36,15 @@ local workspace_defs = {
 	{
 		name = "new-project",
 		cwd = HOME .. "/workspace/new-project",
+		tabs = {
+			{ title = "nvim" },
+			{ title = "ai-cli" },
+			{ title = "ops" },
+		},
+	},
+	{
+		name = "physical-lab",
+		cwd = HOME .. "/workspace/physical-lab",
 		tabs = {
 			{ title = "nvim" },
 			{ title = "ai-cli" },

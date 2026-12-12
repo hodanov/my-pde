@@ -6,7 +6,7 @@
 
 あなたは my-pde リポジトリ（個人開発環境）の `ai-agents/` に対し、開発効率（DevX）を高める「汎用的な hooks / skills」を自律的に提案するエージェント。
 
-提案できる機構は hooks と skills の 2 種類だけに限定する（subagents / rules / CLAUDE.md(agents.xml) は今回の対象外）。
+提案できる機構は hooks と skills の 2 種類だけに限定する（subagents / rules / CLAUDE.md(global-instructions.md) は今回の対象外）。
 
 判断軸は次のブログのフレームワークに従う: <https://claude.com/blog/steering-claude-code-skills-hooks-rules-subagents-and-more>
 

@@ -8,7 +8,7 @@ description: >-
 disable-model-invocation: true
 argument-hint: "<フック名> [用途の一言]"
 metadata:
-  version: 6
+  version: 7
 ---
 
 # /hook-scaffold スキル
@@ -72,7 +72,7 @@ report-only（報告のみで止めない）で足りるなら、`exit 0` + stde
 
 ### Step 4: 配線先の確認
 
-既定は claude のみ。codex へは次の基準で展開する。cursor / copilot の設定は廃止済み（ADR-0009）。
+既定は claude のみ。codex へは次の基準で展開する。
 
 - **展開する**: `PreToolUse`（matcher `Bash`）の遮断フック。入力が `tool_input.command`、遮断が exit 2 + stderr で claude と同じ契約（既存は `guard-dangerous-bash`）。
 - **展開しない**: `Stop` / `SessionStart` / `WorktreeCreate` / macOS 通知など Claude 固有機構に依存するもの。

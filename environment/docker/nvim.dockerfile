@@ -56,7 +56,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 FROM base AS node-builder
 
 ARG NODE_VERSION=26.13.1
-ARG NPM_VERSION=12.2.2
+ARG NPM_VERSION=12.2.3
 ENV NODE_HOME="/opt/node"
 ENV PATH="${NODE_HOME}/bin:${PATH}"
 
@@ -93,7 +93,7 @@ RUN --mount=type=cache,target=/root/.npm,sharing=locked \
 # Stage 3: Build Go toolchain and tools
 FROM base AS go-builder
 
-ARG GO_VERSION=1.27.4
+ARG GO_VERSION=1.27.5
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 RUN ARCH="$(dpkg --print-architecture)" \
@@ -175,7 +175,7 @@ RUN --mount=type=cache,target=/root/.cargo/registry,sharing=locked \
 # Stage 5: Build Python venv with uv
 FROM base AS python-builder
 
-ARG UV_VERSION=0.13.8
+ARG UV_VERSION=0.13.10
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 # hadolint ignore=DL3008
 RUN set -eux; \
@@ -205,7 +205,7 @@ RUN set -eux; \
 
 COPY ./environment/tools/python/pyproject.toml ./environment/tools/python/uv.lock /opt/python/
 WORKDIR /opt/python
-ARG ZIZMOR_VERSION=1.32.0
+ARG ZIZMOR_VERSION=1.33.1
 RUN export PATH="$HOME/.local/bin:$PATH" \
   && uv sync --project . --locked \
   && uv pip install --python .venv/bin/python "zizmor==${ZIZMOR_VERSION}"
