@@ -317,7 +317,8 @@
         "proxy.golang.org",
         "sum.golang.org",
         "registry.npmjs.org"
-      ]
+      ],
+      "allowMachLookup": ["com.apple.trustd.agent"]
     }
   },
   "askUserQuestionTimeout": "10m",
