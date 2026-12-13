@@ -9,7 +9,7 @@
   "dependencies": {
     "@fsouza/prettierd": "^0.29.0",
     "bash-language-server": "^5.8.1",
-    "eslint": "^10.15.0",
+    "eslint": "^10.16.0",
     "markdownlint-cli2": "^0.24.2",
     "prettier-plugin-go-template": "^0.0.15",
     "textlint": "^16.1.3",
