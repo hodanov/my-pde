@@ -134,42 +134,53 @@ RUN --mount=type=cache,target=/root/.cache/go-build,sharing=locked \
     done < /tmp/go-tools.txt
 
 ####################
-# Stage 4: Build Rust-based tools
-FROM base AS rust-builder
+# Stage 4: Fetch StyLua and tree-sitter CLI binaries only
+FROM base AS rust-tools-builder
 
-ARG RUSTUP_VERSION=1.29.3
-ARG RUST_TOOLCHAIN=stable
 ARG STYLUA_VERSION=2.6.0
 ARG TREE_SITTER_CLI_VERSION=0.27.2
+# Neither StyLua nor tree-sitter publishes a checksum file with its releases,
+# so the per-asset sha256 is pinned in mise.toml [env] and synced here by
+# pins:sync.
+ARG STYLUA_SHA256_AMD64=a485f72bbfa22e4642e77a84b5edc2611a5cab7477b34e2e709dd8f78e919895
+ARG STYLUA_SHA256_ARM64=8e67539e5fdf7a81cd03cf592b0df18d3bb96ee17a5ea5d9bf67b86387b903b0
+ARG TREE_SITTER_CLI_SHA256_AMD64=7ed56d152c52437397b9fcaa43cf341f49933cecc1ca291843f0d347c6e2cb3a
+ARG TREE_SITTER_CLI_SHA256_ARM64=34fcc5c4fa7bdd2058a2a45a03b6eb9a49b03a93b6d52ec750f99b1516d98d33
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
-# hadolint ignore=DL3008
 RUN set -eux; \
-  apt-get update; \
-  apt-get install -y --no-install-recommends clang libclang-dev; \
   ARCH="$(dpkg --print-architecture)"; \
   case "$ARCH" in \
-    amd64) RUSTUP_TARGET="x86_64-unknown-linux-gnu" ;; \
-    arm64) RUSTUP_TARGET="aarch64-unknown-linux-gnu" ;; \
-    *) echo "Unsupported arch for rustup: $ARCH" >&2; exit 1 ;; \
+    amd64) SL_ARCH="x86_64"; REF_SHA="$STYLUA_SHA256_AMD64" ;; \
+    arm64) SL_ARCH="aarch64"; REF_SHA="$STYLUA_SHA256_ARM64" ;; \
+    *) echo "Unsupported arch for stylua: $ARCH" >&2; exit 1 ;; \
   esac; \
-  RUSTUP_URL="https://static.rust-lang.org/rustup/archive/${RUSTUP_VERSION}/${RUSTUP_TARGET}/rustup-init"; \
-  TMPDIR="/tmp/rustup"; \
+  BASE_URL="https://github.com/JohnnyMorganz/StyLua/releases/download/v${STYLUA_VERSION}"; \
+  TMPDIR="/tmp/stylua"; \
   mkdir -p "$TMPDIR"; \
-  curl --proto '=https' --proto-redir '=https' --retry 5 --retry-all-errors --retry-delay 2 -fsSL "$RUSTUP_URL" -o "$TMPDIR/rustup-init"; \
-  curl --proto '=https' --proto-redir '=https' --retry 5 --retry-all-errors --retry-delay 2 -fsSL "${RUSTUP_URL}.sha256" -o "$TMPDIR/rustup-init.sha256"; \
-  REF_SHA="$(awk '{print $1}' "$TMPDIR/rustup-init.sha256")"; \
-  ACT_SHA="$(sha256sum "$TMPDIR/rustup-init" | awk '{print $1}')"; \
-  [ "$ACT_SHA" = "$REF_SHA" ] || (echo "rustup-init checksum mismatch: expected=$REF_SHA actual=$ACT_SHA" >&2; exit 1); \
-  chmod +x "$TMPDIR/rustup-init"; \
-  "$TMPDIR/rustup-init" -y --default-toolchain "$RUST_TOOLCHAIN"; \
-  rm -rf "$TMPDIR"; \
-  apt-get clean -y; \
-  rm -rf /var/lib/apt/lists/*
-ENV PATH="/root/.cargo/bin:${PATH}"
-RUN --mount=type=cache,target=/root/.cargo/registry,sharing=locked \
-    --mount=type=cache,target=/root/.cargo/git,sharing=locked \
-    cargo install stylua --version "$STYLUA_VERSION" --locked \
-    && cargo install tree-sitter-cli --version "$TREE_SITTER_CLI_VERSION" --locked
+  ZIP_NAME="stylua-linux-${SL_ARCH}.zip"; \
+  curl --retry 5 --retry-all-errors --retry-delay 2 -fsSL "$BASE_URL/$ZIP_NAME" -o "$TMPDIR/$ZIP_NAME"; \
+  ACT_SHA="$(sha256sum "$TMPDIR/$ZIP_NAME" | awk '{print $1}')"; \
+  [ "$ACT_SHA" = "$REF_SHA" ] || (echo "stylua checksum mismatch: expected=$REF_SHA actual=$ACT_SHA" >&2; exit 1); \
+  unzip -o "$TMPDIR/$ZIP_NAME" -d "$TMPDIR"; \
+  install -m 0755 "$TMPDIR/stylua" /usr/local/bin/stylua; \
+  rm -rf "$TMPDIR"
+RUN set -eux; \
+  ARCH="$(dpkg --print-architecture)"; \
+  case "$ARCH" in \
+    amd64) TS_ARCH="x64"; REF_SHA="$TREE_SITTER_CLI_SHA256_AMD64" ;; \
+    arm64) TS_ARCH="arm64"; REF_SHA="$TREE_SITTER_CLI_SHA256_ARM64" ;; \
+    *) echo "Unsupported arch for tree-sitter: $ARCH" >&2; exit 1 ;; \
+  esac; \
+  BASE_URL="https://github.com/tree-sitter/tree-sitter/releases/download/v${TREE_SITTER_CLI_VERSION}"; \
+  TMPDIR="/tmp/tree-sitter"; \
+  mkdir -p "$TMPDIR"; \
+  GZ_NAME="tree-sitter-linux-${TS_ARCH}.gz"; \
+  curl --retry 5 --retry-all-errors --retry-delay 2 -fsSL "$BASE_URL/$GZ_NAME" -o "$TMPDIR/$GZ_NAME"; \
+  ACT_SHA="$(sha256sum "$TMPDIR/$GZ_NAME" | awk '{print $1}')"; \
+  [ "$ACT_SHA" = "$REF_SHA" ] || (echo "tree-sitter checksum mismatch: expected=$REF_SHA actual=$ACT_SHA" >&2; exit 1); \
+  gzip -dc "$TMPDIR/$GZ_NAME" > "$TMPDIR/tree-sitter"; \
+  install -m 0755 "$TMPDIR/tree-sitter" /usr/local/bin/tree-sitter; \
+  rm -rf "$TMPDIR"
 
 ####################
 # Stage 5: Build Python venv with uv
@@ -354,8 +365,8 @@ COPY --from=node-builder /opt/npm-tools/ /opt/npm-tools/
 COPY --from=python-builder /opt/python/.venv/ /opt/python/.venv/
 COPY --from=python-builder /root/.local/bin/uv /usr/local/bin/uv
 COPY --from=python-builder /root/.local/bin/uvx /usr/local/bin/uvx
-COPY --from=rust-builder /root/.cargo/bin/stylua /usr/local/bin/stylua
-COPY --from=rust-builder /root/.cargo/bin/tree-sitter /usr/local/bin/tree-sitter
+COPY --from=rust-tools-builder /usr/local/bin/stylua /usr/local/bin/stylua
+COPY --from=rust-tools-builder /usr/local/bin/tree-sitter /usr/local/bin/tree-sitter
 COPY --from=lua-ls-builder /opt/lua-language-server/ /opt/lua-language-server/
 COPY --from=marksman-builder /usr/local/bin/marksman /usr/local/bin/marksman
 
