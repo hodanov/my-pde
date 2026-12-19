@@ -50,7 +50,7 @@ vim.lsp.enable("gopls")
 vim.lsp.enable("golangci_lint_ls")
 
 -- JavaScript, Node.js
-vim.lsp.enable("ts_ls")
+vim.lsp.enable("tsc")
 vim.lsp.enable("eslint")
 
 -- Python

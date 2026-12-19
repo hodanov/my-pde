@@ -118,7 +118,7 @@ deactivate
 
 ### Node.js
 
-CLI tools (eslint, typescript-language-server, textlint, etc.) are managed via `environment/tools/node/package.json` and installed into `/opt/npm-tools` during the image build. To add/update tools, edit the `package.json` and rebuild.
+CLI tools (eslint, typescript, textlint, etc.) are managed via `environment/tools/node/package.json` and installed into `/opt/npm-tools` during the image build. To add/update tools, edit the `package.json` and rebuild.
 
 ### Go
 
