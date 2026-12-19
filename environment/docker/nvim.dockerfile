@@ -137,7 +137,7 @@ RUN --mount=type=cache,target=/root/.cache/go-build,sharing=locked \
 # Stage 4: Build Rust-based tools
 FROM base AS rust-builder
 
-ARG RUSTUP_VERSION=1.29.3
+ARG RUSTUP_VERSION=1.29.4
 ARG RUST_TOOLCHAIN=stable
 ARG STYLUA_VERSION=2.6.0
 ARG TREE_SITTER_CLI_VERSION=0.27.2
@@ -175,7 +175,7 @@ RUN --mount=type=cache,target=/root/.cargo/registry,sharing=locked \
 # Stage 5: Build Python venv with uv
 FROM base AS python-builder
 
-ARG UV_VERSION=0.13.12
+ARG UV_VERSION=0.13.13
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 # hadolint ignore=DL3008
 RUN set -eux; \
