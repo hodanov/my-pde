@@ -14,6 +14,8 @@ if [[ "$FILE_PATH" != *.sh ]]; then
 	exit 0
 fi
 
+command -v shfmt >/dev/null 2>&1 || exit 0
+
 if ! shfmt -w "$FILE_PATH" 2>&1; then
 	echo "[shfmt] fail: $FILE_PATH" >&2
 	exit 1

@@ -14,6 +14,8 @@ if [[ "$FILE_PATH" != *.lua ]]; then
 	exit 0
 fi
 
+command -v stylua >/dev/null 2>&1 || exit 0
+
 if ! stylua "$FILE_PATH" 2>&1; then
 	echo "[stylua] fail: $FILE_PATH" >&2
 	exit 1

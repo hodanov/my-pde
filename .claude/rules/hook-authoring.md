@@ -23,6 +23,9 @@ Claude hooks live in two roots. Pick by **what the hook depends on**, not by whi
   `.markdownlint-cli2.yaml` that way, so the same pair works under both distribution paths.
 - Plugin hook commands use `"${CLAUDE_PLUGIN_ROOT}/hooks/<name>.sh"`. That path changes when the
   plugin updates, so never hardcode an installed location.
+- A plugin hook may run where its formatter or linter is not installed (a cloud session has no
+  mise shims). Guard each external tool with `command -v <tool> >/dev/null 2>&1 || exit 0` (or skip
+  just that step) so a missing tool is silent, not a hook error on every edit.
 - A script sitting in `ai-agents/hooks/` but absent from `hooks.json` is **deliberately dormant**.
   Do not wire one back up without asking.
 - codex keeps its own copy under `ai-agents/settings/codex/hooks/`, wired by `ai-agents/settings/codex/hooks.json`.
