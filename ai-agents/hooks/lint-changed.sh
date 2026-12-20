@@ -4,6 +4,7 @@ export PATH="${MISE_DATA_DIR:-$HOME/.local/share/mise}/shims:$PATH"
 # Stop hook: lint files changed in the working tree and surface issues.
 # Non-blocking — it only reports; it never fails the turn.
 set -u
+command -v jq >/dev/null 2>&1 || exit 0
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 INPUT=$(cat)
 [ "$(jq -r '.stop_hook_active // false' <<<"$INPUT")" = "false" ] || exit 0
