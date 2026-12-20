@@ -14,6 +14,8 @@ if [[ "$FILE_PATH" != *.toml ]]; then
 	exit 0
 fi
 
+command -v tombi >/dev/null 2>&1 || exit 0
+
 if ! tombi format "$FILE_PATH" 2>&1; then
 	echo "[tombi] fail: $FILE_PATH" >&2
 	exit 1

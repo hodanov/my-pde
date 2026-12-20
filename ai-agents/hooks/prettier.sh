@@ -12,6 +12,7 @@ print(data.get('tool_input', {}).get('file_path', ''))
 
 case "$FILE_PATH" in
 *.html | *.css | *.js | *.mjs | *.ts | *.json | *.yaml | *.yml)
+	command -v prettier >/dev/null 2>&1 || exit 0
 	if ! prettier --write "$FILE_PATH" 2>&1; then
 		echo "[prettier] fail: $FILE_PATH" >&2
 		exit 1

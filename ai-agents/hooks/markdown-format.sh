@@ -19,13 +19,13 @@ fi
 rc=0
 
 # markdownlint-cli2
-if ! markdownlint-cli2 --config "$SCRIPT_DIR/.markdownlint-cli2.yaml" --fix "$FILE_PATH" 2>&1; then
+if command -v markdownlint-cli2 >/dev/null 2>&1 && ! markdownlint-cli2 --config "$SCRIPT_DIR/.markdownlint-cli2.yaml" --fix "$FILE_PATH" 2>&1; then
 	echo "[markdownlint] fail: $FILE_PATH" >&2
 	rc=1
 fi
 
 # prettier
-if ! prettier --write "$FILE_PATH" 2>&1; then
+if command -v prettier >/dev/null 2>&1 && ! prettier --write "$FILE_PATH" 2>&1; then
 	echo "[prettier:md] fail: $FILE_PATH" >&2
 	rc=1
 fi

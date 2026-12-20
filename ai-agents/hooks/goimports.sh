@@ -15,6 +15,8 @@ if [[ "$FILE_PATH" != *.go ]]; then
 	exit 0
 fi
 
+command -v goimports >/dev/null 2>&1 || exit 0
+
 if ! goimports -w "$FILE_PATH" 2>&1; then
 	echo "[goimports] fail: $FILE_PATH" >&2
 	exit 1
