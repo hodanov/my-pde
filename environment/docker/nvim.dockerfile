@@ -333,6 +333,35 @@ RUN set -eux; \
   rm -rf "$TMPDIR"
 
 ####################
+# Stage 10: Fetch ShellCheck binary only
+FROM base AS shellcheck-builder
+
+ARG SHELLCHECK_VERSION=0.12.0
+ARG SHELLCHECK_SHA256_AMD64=28827970d4166f58329182a0593f506ea54b40e34f18414ff43392baff9dc754
+ARG SHELLCHECK_SHA256_ARM64=ce1d8583a588c1065afc6808ee2d80746d463228323281e625300b3c5df35491
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+# hadolint ignore=DL3008
+RUN set -eux; \
+  apt-get update; \
+  apt-get install -y --no-install-recommends xz-utils; \
+  ARCH="$(dpkg --print-architecture)"; \
+  case "$ARCH" in \
+    amd64) SC_ARCH="x86_64"; REF_SHA="$SHELLCHECK_SHA256_AMD64" ;; \
+    arm64) SC_ARCH="aarch64"; REF_SHA="$SHELLCHECK_SHA256_ARM64" ;; \
+    *) echo "Unsupported arch for shellcheck: $ARCH" >&2; exit 1 ;; \
+  esac; \
+  BASE_URL="https://github.com/koalaman/shellcheck/releases/download/v${SHELLCHECK_VERSION}"; \
+  TMPDIR="/tmp/shellcheck"; \
+  mkdir -p "$TMPDIR"; \
+  TAR_NAME="shellcheck-v${SHELLCHECK_VERSION}.linux.${SC_ARCH}.tar.xz"; \
+  curl --retry 5 --retry-all-errors --retry-delay 2 -fsSL "$BASE_URL/$TAR_NAME" -o "$TMPDIR/$TAR_NAME"; \
+  ACT_SHA="$(sha256sum "$TMPDIR/$TAR_NAME" | awk '{print $1}')"; \
+  [ "$ACT_SHA" = "$REF_SHA" ] || (echo "shellcheck checksum mismatch: expected=$REF_SHA actual=$ACT_SHA" >&2; exit 1); \
+  tar -xJf "$TMPDIR/$TAR_NAME" -C "$TMPDIR"; \
+  install -m 0755 "$TMPDIR/shellcheck-v${SHELLCHECK_VERSION}/shellcheck" /usr/local/bin/shellcheck; \
+  rm -rf "$TMPDIR" /var/lib/apt/lists/*
+
+####################
 # Final stage
 FROM base
 
@@ -345,7 +374,7 @@ COPY ./nvim/config/.bashrc /root/
 # hadolint ignore=DL3008
 RUN apt-get update && apt-get install -y --no-install-recommends \
   ripgrep fd-find python3 mysql-client luarocks \
-  shellcheck libicu78 \
+  libicu78 \
   && mkdir -p /root/.local/state/nvim/undo \
   && apt-get autoremove -y \
   && apt-get clean -y \
@@ -369,6 +398,7 @@ COPY --from=rust-tools-builder /usr/local/bin/stylua /usr/local/bin/stylua
 COPY --from=rust-tools-builder /usr/local/bin/tree-sitter /usr/local/bin/tree-sitter
 COPY --from=lua-ls-builder /opt/lua-language-server/ /opt/lua-language-server/
 COPY --from=marksman-builder /usr/local/bin/marksman /usr/local/bin/marksman
+COPY --from=shellcheck-builder /usr/local/bin/shellcheck /usr/local/bin/shellcheck
 
 ENV PATH="/opt/python/.venv/bin:/opt/node/bin:/opt/npm-tools/node_modules/.bin:/usr/local/go/bin:/root/go/bin:/opt/lua-language-server/bin:${PATH}"
 ENV NODE_PATH="/opt/npm-tools/node_modules"

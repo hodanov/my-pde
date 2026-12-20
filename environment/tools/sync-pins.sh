@@ -66,6 +66,7 @@ npm_version=$(pin 'NPM_VERSION')
 tree_sitter_cli_version=$(pin 'TREE_SITTER_CLI_VERSION')
 uv_version=$(pin 'UV_VERSION')
 stylua_version=$(pin 'stylua')
+shellcheck_version=$(pin 'shellcheck')
 terraform_version=$(pin 'TERRAFORM_VERSION')
 hadolint_version=$(pin 'hadolint')
 zizmor_version=$(pin 'zizmor')
@@ -79,6 +80,8 @@ stylua_sha256_amd64=$(pin 'STYLUA_SHA256_AMD64')
 stylua_sha256_arm64=$(pin 'STYLUA_SHA256_ARM64')
 tree_sitter_cli_sha256_amd64=$(pin 'TREE_SITTER_CLI_SHA256_AMD64')
 tree_sitter_cli_sha256_arm64=$(pin 'TREE_SITTER_CLI_SHA256_ARM64')
+shellcheck_sha256_amd64=$(pin 'SHELLCHECK_SHA256_AMD64')
+shellcheck_sha256_arm64=$(pin 'SHELLCHECK_SHA256_ARM64')
 
 sed -i.bak -E \
 	-e "s|^ARG GO_VERSION(=.*)?$|ARG GO_VERSION=${go_version}|" \
@@ -88,6 +91,7 @@ sed -i.bak -E \
 	-e "s|^ARG TREE_SITTER_CLI_VERSION(=.*)?$|ARG TREE_SITTER_CLI_VERSION=${tree_sitter_cli_version}|" \
 	-e "s|^ARG UV_VERSION(=.*)?$|ARG UV_VERSION=${uv_version}|" \
 	-e "s|^ARG STYLUA_VERSION(=.*)?$|ARG STYLUA_VERSION=${stylua_version}|" \
+	-e "s|^ARG SHELLCHECK_VERSION(=.*)?$|ARG SHELLCHECK_VERSION=${shellcheck_version}|" \
 	-e "s|^ARG TERRAFORM_VERSION(=.*)?$|ARG TERRAFORM_VERSION=${terraform_version}|" \
 	-e "s|^ARG HADOLINT_VERSION(=.*)?$|ARG HADOLINT_VERSION=${hadolint_version}|" \
 	-e "s|^ARG ZIZMOR_VERSION(=.*)?$|ARG ZIZMOR_VERSION=${zizmor_version}|" \
@@ -101,6 +105,8 @@ sed -i.bak -E \
 	-e "s|^ARG STYLUA_SHA256_ARM64(=.*)?$|ARG STYLUA_SHA256_ARM64=${stylua_sha256_arm64}|" \
 	-e "s|^ARG TREE_SITTER_CLI_SHA256_AMD64(=.*)?$|ARG TREE_SITTER_CLI_SHA256_AMD64=${tree_sitter_cli_sha256_amd64}|" \
 	-e "s|^ARG TREE_SITTER_CLI_SHA256_ARM64(=.*)?$|ARG TREE_SITTER_CLI_SHA256_ARM64=${tree_sitter_cli_sha256_arm64}|" \
+	-e "s|^ARG SHELLCHECK_SHA256_AMD64(=.*)?$|ARG SHELLCHECK_SHA256_AMD64=${shellcheck_sha256_amd64}|" \
+	-e "s|^ARG SHELLCHECK_SHA256_ARM64(=.*)?$|ARG SHELLCHECK_SHA256_ARM64=${shellcheck_sha256_arm64}|" \
 	"$DOCKERFILE"
 rm -f "${DOCKERFILE}.bak"
 echo "Synced ARG defaults in $DOCKERFILE"
