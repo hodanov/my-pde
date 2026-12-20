@@ -4,7 +4,7 @@
 # (verified in CI by `pins:check`); `mise run docker:build` also injects
 # them explicitly via --build-arg.
 ####################
-# Base image with common dependencies and Japanese fonts
+# Base image with common dependencies
 FROM ubuntu:26.04@sha256:f144425ff09be612d6d9ad965196e9cdc23dae1f42110a8a11a3e9a8198759f7 AS base
 
 ARG DEBIAN_FRONTEND=noninteractive
@@ -18,8 +18,8 @@ SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 RUN apt-get update && apt-get install -y --no-install-recommends \
   # Common tools
   curl unzip wget ca-certificates git build-essential pkg-config \
-  # Japanese fonts and minimal locale support
-  fonts-noto-cjk fonts-noto-cjk-extra locales \
+  # Minimal locale support
+  locales \
   && update-ca-certificates \
   # Generate only required locales (ja_JP, en_US) to reduce image size
   && printf 'ja_JP.UTF-8 UTF-8\n' > /etc/locale.gen \
