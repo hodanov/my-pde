@@ -373,7 +373,7 @@ COPY ./nvim/config/.bashrc /root/
 # runtime package. Bumping the base image may require a new number here.
 # hadolint ignore=DL3008
 RUN apt-get update && apt-get install -y --no-install-recommends \
-  ripgrep fd-find python3 mysql-client luarocks \
+  ripgrep fd-find python3 \
   libicu78 \
   && mkdir -p /root/.local/state/nvim/undo \
   && apt-get autoremove -y \

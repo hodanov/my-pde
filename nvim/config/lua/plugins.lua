@@ -114,8 +114,7 @@ return {
 		ft = { "go", "python" },
 		dependencies = {
 			"leoluz/nvim-dap-go",
-			-- rockspec 同梱のため lazy.nvim の既定が lazy = false になり、省くと起動時にロードされる
-			{ "mfussenegger/nvim-dap-python", lazy = true },
+			"mfussenegger/nvim-dap-python",
 		},
 		config = function()
 			require("nvim_dap")
