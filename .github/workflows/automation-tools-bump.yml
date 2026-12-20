@@ -81,13 +81,18 @@ jobs:
           TREE_SITTER_CLI_SHA256_AMD64=$(asset_sha256 "$TREE_SITTER_CLI_RELEASE" tree-sitter-linux-x64.gz)
           TREE_SITTER_CLI_SHA256_ARM64=$(asset_sha256 "$TREE_SITTER_CLI_RELEASE" tree-sitter-linux-arm64.gz)
 
-          # stylua is a host tool in [tools], but the Docker image fetches its
-          # release binary, so it is resolved here with its asset digests rather
-          # than by `mise upgrade --bump`.
+          # stylua and shellcheck are host tools in [tools], but the Docker image
+          # fetches their release binaries, so they are resolved here with their
+          # asset digests rather than by `mise upgrade --bump`.
           STYLUA_RELEASE=$(release_before_cutoff JohnnyMorganz/StyLua "$SEMVER")
           STYLUA_VERSION=$(jq -r '.tag_name | ltrimstr("v")' <<<"$STYLUA_RELEASE")
           STYLUA_SHA256_AMD64=$(asset_sha256 "$STYLUA_RELEASE" stylua-linux-x86_64.zip)
           STYLUA_SHA256_ARM64=$(asset_sha256 "$STYLUA_RELEASE" stylua-linux-aarch64.zip)
+
+          SHELLCHECK_RELEASE=$(release_before_cutoff koalaman/shellcheck "$SEMVER")
+          SHELLCHECK_VERSION=$(jq -r '.tag_name | ltrimstr("v")' <<<"$SHELLCHECK_RELEASE")
+          SHELLCHECK_SHA256_AMD64=$(asset_sha256 "$SHELLCHECK_RELEASE" "shellcheck-v${SHELLCHECK_VERSION}.linux.x86_64.tar.xz")
+          SHELLCHECK_SHA256_ARM64=$(asset_sha256 "$SHELLCHECK_RELEASE" "shellcheck-v${SHELLCHECK_VERSION}.linux.aarch64.tar.xz")
 
           UV_VERSION=$(release_before_cutoff astral-sh/uv "$SEMVER" | jq -r '.tag_name')
 
@@ -97,7 +102,7 @@ jobs:
           for pair in "node=$NODE_VERSION" "go=$GO_VERSION" "neovim=$NEOVIM_VERSION" \
                       "npm=$NPM_VERSION" "terraform=$TERRAFORM_VERSION" \
                       "lua-language-server=$LUA_LS_VERSION" "stylua=$STYLUA_VERSION" \
-                      "tree-sitter-cli=$TREE_SITTER_CLI_VERSION" "uv=$UV_VERSION"; do
+                      "shellcheck=$SHELLCHECK_VERSION" "tree-sitter-cli=$TREE_SITTER_CLI_VERSION" "uv=$UV_VERSION"; do
             name=${pair%%=*}
             val=${pair#*=}
             if [[ -z "$val" || "$val" == "null" || ! "$val" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
@@ -115,6 +120,8 @@ jobs:
                       "marksman linux-arm64=$MARKSMAN_SHA256_ARM64" \
                       "stylua linux-x86_64=$STYLUA_SHA256_AMD64" \
                       "stylua linux-aarch64=$STYLUA_SHA256_ARM64" \
+                      "shellcheck linux.x86_64=$SHELLCHECK_SHA256_AMD64" \
+                      "shellcheck linux.aarch64=$SHELLCHECK_SHA256_ARM64" \
                       "tree-sitter-cli linux-x64=$TREE_SITTER_CLI_SHA256_AMD64" \
                       "tree-sitter-cli linux-arm64=$TREE_SITTER_CLI_SHA256_ARM64"; do
             name=${pair%%=*}
@@ -147,6 +154,7 @@ jobs:
           keep_pinned_release MARKSMAN
           keep_pinned_release TREE_SITTER_CLI
           keep_pinned_release STYLUA tools.stylua
+          keep_pinned_release SHELLCHECK tools.shellcheck
 
           {
             echo "node=$NODE_VERSION"
@@ -163,6 +171,9 @@ jobs:
             echo "stylua=$STYLUA_VERSION"
             echo "stylua_sha256_amd64=$STYLUA_SHA256_AMD64"
             echo "stylua_sha256_arm64=$STYLUA_SHA256_ARM64"
+            echo "shellcheck=$SHELLCHECK_VERSION"
+            echo "shellcheck_sha256_amd64=$SHELLCHECK_SHA256_AMD64"
+            echo "shellcheck_sha256_arm64=$SHELLCHECK_SHA256_ARM64"
             echo "tree_sitter_cli=$TREE_SITTER_CLI_VERSION"
             echo "tree_sitter_cli_sha256_amd64=$TREE_SITTER_CLI_SHA256_AMD64"
             echo "tree_sitter_cli_sha256_arm64=$TREE_SITTER_CLI_SHA256_ARM64"
@@ -182,6 +193,9 @@ jobs:
           MARKSMAN_SHA256_ARM64: ${{ steps.resolve.outputs.marksman_sha256_arm64 }}
           NEOVIM_VERSION: ${{ steps.resolve.outputs.neovim }}
           NPM_VERSION: ${{ steps.resolve.outputs.npm }}
+          SHELLCHECK_VERSION: ${{ steps.resolve.outputs.shellcheck }}
+          SHELLCHECK_SHA256_AMD64: ${{ steps.resolve.outputs.shellcheck_sha256_amd64 }}
+          SHELLCHECK_SHA256_ARM64: ${{ steps.resolve.outputs.shellcheck_sha256_arm64 }}
           STYLUA_VERSION: ${{ steps.resolve.outputs.stylua }}
           STYLUA_SHA256_AMD64: ${{ steps.resolve.outputs.stylua_sha256_amd64 }}
           STYLUA_SHA256_ARM64: ${{ steps.resolve.outputs.stylua_sha256_arm64 }}
@@ -194,7 +208,7 @@ jobs:
         run: |
           set -euo pipefail
           # Policy-pinned toolchains ([tools]) and Docker-only versions ([env])
-          mise use --pin "go@$GO_VERSION" "node@$NODE_VERSION" "stylua@$STYLUA_VERSION"
+          mise use --pin "go@$GO_VERSION" "node@$NODE_VERSION" "stylua@$STYLUA_VERSION" "shellcheck@$SHELLCHECK_VERSION"
           mise set \
             "LUA_LS_VERSION=$LUA_LS_VERSION" \
             "LUA_LS_SHA256_AMD64=$LUA_LS_SHA256_AMD64" \
@@ -204,6 +218,8 @@ jobs:
             "MARKSMAN_SHA256_ARM64=$MARKSMAN_SHA256_ARM64" \
             "NEOVIM_VERSION=$NEOVIM_VERSION" \
             "NPM_VERSION=$NPM_VERSION" \
+            "SHELLCHECK_SHA256_AMD64=$SHELLCHECK_SHA256_AMD64" \
+            "SHELLCHECK_SHA256_ARM64=$SHELLCHECK_SHA256_ARM64" \
             "STYLUA_SHA256_AMD64=$STYLUA_SHA256_AMD64" \
             "STYLUA_SHA256_ARM64=$STYLUA_SHA256_ARM64" \
             "TERRAFORM_VERSION=$TERRAFORM_VERSION" \
@@ -211,10 +227,10 @@ jobs:
             "TREE_SITTER_CLI_SHA256_AMD64=$TREE_SITTER_CLI_SHA256_AMD64" \
             "TREE_SITTER_CLI_SHA256_ARM64=$TREE_SITTER_CLI_SHA256_ARM64" \
             "UV_VERSION=$UV_VERSION"
-          # Everything else in [tools] goes to the latest release older than minimum_release_age (go/node/stylua excluded above)
+          # Everything else in [tools] goes to the latest release older than minimum_release_age (go/node/stylua/shellcheck excluded above)
           mise upgrade --bump \
             actionlint zizmor \
-            shfmt shellcheck hadolint golangci-lint \
+            shfmt hadolint golangci-lint \
             'go:golang.org/x/tools/cmd/goimports' \
             'go:golang.org/x/tools/gopls' \
             'go:github.com/go-delve/delve/cmd/dlv' \
@@ -248,6 +264,7 @@ jobs:
             - Neovim: ${{ steps.resolve.outputs.neovim }}
             - npm: ${{ steps.resolve.outputs.npm }}
             - stylua: ${{ steps.resolve.outputs.stylua }}
+            - shellcheck: ${{ steps.resolve.outputs.shellcheck }}
             - Terraform: ${{ steps.resolve.outputs.terraform }}
             - lua-language-server: ${{ steps.resolve.outputs.lua_ls }}
             - marksman: ${{ steps.resolve.outputs.marksman }}
@@ -268,6 +285,7 @@ jobs:
             - Neovim: `${{ steps.resolve.outputs.neovim }}`
             - npm CLI: `${{ steps.resolve.outputs.npm }}`
             - stylua: `${{ steps.resolve.outputs.stylua }}` (sha256 from release asset digests)
+            - shellcheck: `${{ steps.resolve.outputs.shellcheck }}` (sha256 from release asset digests)
             - Terraform: `${{ steps.resolve.outputs.terraform }}`
             - lua-language-server: `${{ steps.resolve.outputs.lua_ls }}` (sha256 from release asset digests)
             - marksman: `${{ steps.resolve.outputs.marksman }}` (sha256 from release asset digests)
