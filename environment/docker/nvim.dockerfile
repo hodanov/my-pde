@@ -226,7 +226,7 @@ WORKDIR /
 # Stage 6: Fetch hadolint binary only
 FROM base AS hadolint-builder
 
-ARG HADOLINT_VERSION=2.15.1
+ARG HADOLINT_VERSION=2.16.1
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 RUN set -eux; \
   ARCH="$(dpkg --print-architecture)"; \
