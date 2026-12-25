@@ -80,9 +80,9 @@ backend = "go:golang.org/x/tools/gopls"
 specifiers = ["0.25.0"]
 
 [[tools."go:golang.org/x/vuln/cmd/govulncheck"]]
-version = "1.10.0"
+version = "1.11.0"
 backend = "go:golang.org/x/vuln/cmd/govulncheck"
-specifiers = ["1.10.0"]
+specifiers = ["1.11.0"]
 
 [[tools.golangci-lint]]
 version = "2.16.0"
