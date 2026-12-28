@@ -137,15 +137,15 @@ RUN --mount=type=cache,target=/root/.cache/go-build,sharing=locked \
 # Stage 4: Fetch StyLua and tree-sitter CLI binaries only
 FROM base AS rust-tools-builder
 
-ARG STYLUA_VERSION=2.6.0
-ARG TREE_SITTER_CLI_VERSION=0.27.2
+ARG STYLUA_VERSION=2.7.0
+ARG TREE_SITTER_CLI_VERSION=0.27.3
 # Neither StyLua nor tree-sitter publishes a checksum file with its releases,
 # so the per-asset sha256 is pinned in mise.toml [env] and synced here by
 # pins:sync.
-ARG STYLUA_SHA256_AMD64=a485f72bbfa22e4642e77a84b5edc2611a5cab7477b34e2e709dd8f78e919895
-ARG STYLUA_SHA256_ARM64=8e67539e5fdf7a81cd03cf592b0df18d3bb96ee17a5ea5d9bf67b86387b903b0
-ARG TREE_SITTER_CLI_SHA256_AMD64=7ed56d152c52437397b9fcaa43cf341f49933cecc1ca291843f0d347c6e2cb3a
-ARG TREE_SITTER_CLI_SHA256_ARM64=34fcc5c4fa7bdd2058a2a45a03b6eb9a49b03a93b6d52ec750f99b1516d98d33
+ARG STYLUA_SHA256_AMD64=0614b17b21f02f8ac6f39723c5a2f1920c3421ecefa4e5a79e0e7a871d821849
+ARG STYLUA_SHA256_ARM64=c5e4b625c4b2c64ba12b43e3ad762c379c8d61610e144500c29a35547eb83c32
+ARG TREE_SITTER_CLI_SHA256_AMD64=7e2749220beb2aa6cfdde777b71539bd6dfbbcaf6ad5ecf5c2fe19eeeabb2c6e
+ARG TREE_SITTER_CLI_SHA256_ARM64=e6f441fac912f570d5acb20102207d72ed7dd45ce4f14db6396e1a72efbbb1e5
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 RUN set -eux; \
   ARCH="$(dpkg --print-architecture)"; \
