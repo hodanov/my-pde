@@ -119,11 +119,11 @@
       "Bash(git push *)",
       "Bash(git -C * push *)",
       "Bash(git -c *)",
-      "Bash(git config *)"
+      "Bash(git config *)",
+      "Bash(rm -rf *)"
     ],
     "deny": [
       "Bash(chmod 777 *)",
-      "Bash(rm -rf *)",
       "Bash(wget *)",
       "Read(./.env)",
       "Read(./.env.*)",
