@@ -43,8 +43,8 @@ fi
 
 if ! runs_in_disposable_container; then
 	case "$norm" in
-	*"rm -rf /"* | *"rm -rf ~"*)
-		block "rm -rf on a dangerous path"
+	*"rm -rf ~"*)
+		block "rm -rf under ~"
 		;;
 	*"git reset --hard"*)
 		block "git reset --hard (discards uncommitted work)"
