@@ -78,4 +78,6 @@ Claude Code で sandbox 外への再実行を禁止したので、sandbox で動
 
 2026-10-23 追記: ホストの gh トークンから `admin:public_key` を外した。盗まれたトークンで攻撃者が自分の SSH 鍵を登録すると、トークンを失効させても push し続けられるため。`gist` は gh CLI がログイン時に必ず要求するので外せず、受け入れる。秘密 gist への流出経路になりうるが、gh CLI を使う限り代わりが無い。
 
+2026-12-30 追記: marp-deck-export スキルを削除した。上の「marp skill が npx で取得するパッケージ」の版を手で上げる作業は無くなった。
+
 関連: [ADR-0002](0002-use-github-app-for-workflow-bot-auth.md)、[ADR-0005](0005-auto-bump-checksum-less-binaries-via-release-digests.md)、[ADR-0006](0006-run-llm-automation-on-claude-routines.md)、[ADR-0010](0010-scan-go-dependencies-with-dependabot-and-govulncheck.md)
