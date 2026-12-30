@@ -26,7 +26,6 @@ Cloud Routine は claude.ai の Routine 画面で一時停止する。調べ終�
 | Go                | `scripts/*/go.sum`                                                                          |
 | Neovim プラグイン | `nvim/config/lazy-lock.json`                                                                |
 | otel-lgtm         | `environment/otel/docker-compose.yml`（digest）                                             |
-| marp skill の npx | `ai-agents/skills/marp-deck-export/scripts/*.sh`                                            |
 
 ```sh
 git log -S'<侵害された版や SHA>' --format='%h %ad %s' --date=iso -- <ファイル>
