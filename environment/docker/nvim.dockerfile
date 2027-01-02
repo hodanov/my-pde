@@ -226,7 +226,7 @@ WORKDIR /
 # Stage 6: Fetch hadolint binary only
 FROM base AS hadolint-builder
 
-ARG HADOLINT_VERSION=2.16.1
+ARG HADOLINT_VERSION=2.17.0
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 RUN set -eux; \
   ARCH="$(dpkg --print-architecture)"; \
@@ -308,12 +308,12 @@ RUN set -eux; \
 # Stage 9: Fetch marksman binary only (Markdown LSP: symbols, links, rename)
 FROM base AS marksman-builder
 
-ARG MARKSMAN_VERSION=2026-02-08
+ARG MARKSMAN_VERSION=2026-12-18
 # marksman publishes no aggregate checksum file with its releases (there is no
 # equivalent of hadolint's checksums.sha256 or terraform's SHA256SUMS), so the
 # per-asset sha256 is pinned in mise.toml [env] and synced here by pins:sync.
-ARG MARKSMAN_SHA256_AMD64=be5098e8213219269c47fc0d916a66fa31ce0602ec967475c722260aabf26087
-ARG MARKSMAN_SHA256_ARM64=db8e124527f7f8048e3e6c91821b9c52ef173d92c01e47d221bf1337afd962fb
+ARG MARKSMAN_SHA256_AMD64=17fefa47545f798cea8b92fe28a4a1e12c9bde016035c0f040a9cca363ca2f84
+ARG MARKSMAN_SHA256_ARM64=63ee15f8e766cdc1dc9546a15755077af7adf02b46777eb3b579e9ad1b79e7d0
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 RUN set -eux; \
   ARCH="$(dpkg --print-architecture)"; \
